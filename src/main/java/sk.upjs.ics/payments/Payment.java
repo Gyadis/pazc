@@ -1,4 +1,4 @@
-package sk.upjs.ics.payment;
+package sk.upjs.ics.payments;
 
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 
