@@ -3,7 +3,7 @@ package sk.upjs.ics.serviceRequests;
 import sk.upjs.ics.devices.Device;
 import sk.upjs.ics.users.User;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record ServiceRequest(
         Long id,
@@ -15,8 +15,8 @@ public record ServiceRequest(
         String diagnosis,
         Status status,
         Priority priority,
-        LocalDate createdAt,
-        LocalDate completedAt,
+        LocalDateTime createdAt,
+        LocalDateTime  completedAt,
         int price
 ) {
     public enum Status {

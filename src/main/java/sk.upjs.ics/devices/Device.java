@@ -1,10 +1,12 @@
 package sk.upjs.ics.devices;
 
+import sk.upjs.ics.users.User;
+
 public record Device(
         Long id,
-        Long userId,
+        User user,
         DeviceType deviceType,
-        String manufacture,
+        String manufacturer,
         String model,
         String serialNumber,
         String description

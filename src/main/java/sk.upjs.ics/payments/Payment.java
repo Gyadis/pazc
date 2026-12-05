@@ -2,14 +2,14 @@ package sk.upjs.ics.payments;
 
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record Payment(
-        Long Id,
+        Long id,
         ServiceRequest serviceRequest,
         int amount,
         PaymentMethod paymentMethod,
-        LocalDate paymentDate
+        LocalDateTime paymentDate
 ) {
     public enum PaymentMethod {
         CASH,
