@@ -5,7 +5,9 @@ D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\devices\MysqlDeviceDao.j
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\Main.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\payments\Payment.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\requestParts\RequestPart.java
+D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\serviceRequests\MysqlServiceRequestDao.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\serviceRequests\ServiceRequest.java
+D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\serviceRequests\ServiceRequestDao.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\spareParts\SparePart.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\users\MysqlUserDao.java
 D:\PAZ\Java\IdeaProjects\pazc\src\main\java\sk.upjs.ics\users\User.java
