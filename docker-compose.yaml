@@ -1,0 +1,14 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: techfix-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: TechFix
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: techfix
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./SQL/TechFix_DDL.sql:/docker-entrypoint-initdb.d/schema.sql

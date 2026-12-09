@@ -3,6 +3,7 @@ package sk.upjs.ics.serviceRequests;
 import sk.upjs.ics.devices.Device;
 import sk.upjs.ics.users.User;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record ServiceRequest(
@@ -17,7 +18,7 @@ public record ServiceRequest(
         Priority priority,
         LocalDateTime createdAt,
         LocalDateTime  completedAt,
-        int price
+        BigDecimal price
 ) {
     public enum Status {
         RECEIVED,
