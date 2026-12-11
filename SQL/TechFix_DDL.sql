@@ -85,3 +85,39 @@ CREATE TABLE Payment
     paymentDate     DATETIME NOT NULL,
     FOREIGN KEY (requestId) REFERENCES ServiceRequest(id)
 );
+
+
+-- ========================== TEST INSERTS ==========================
+
+INSERT INTO User (id, firstName, lastName, phone, email, role) VALUES
+                                                                   (1, 'Jan', 'Novak', '+421901111222', 'jan.novak@email.sk', 'CUSTOMER'),
+                                                                   (2, 'Maria', 'Kovacova', '+421902333444', 'maria.kovacova@email.sk', 'CUSTOMER'),
+                                                                   (3, 'Peter', 'Horvath', '+421903555666', 'peter.tech@techfix.sk', 'EMPLOYEE'),
+                                                                   (4, 'Admin', 'System', '+421900000000', 'admin@techfix.sk', 'ADMIN');
+
+INSERT INTO Device (id, userId, deviceType, manufacturer, model, serialNumber, description) VALUES
+                                                                                                (1, 1, 'LAPTOP', 'Lenovo', 'ThinkPad T480', 'SN-LEN-98765', 'Black laptop, slightly scratched lid'),
+                                                                                                (2, 1, 'SMARTPHONE', 'Apple', 'iPhone 13', 'SN-APL-12345', 'Blue, cracked back glass'),
+                                                                                                (3, 2, 'DESKTOP', 'Custom', 'Gaming PC RTX3060', 'SN-PC-55443', 'Overheats overtime');
+
+INSERT INTO SparePart (id, name, manufacturer, category, quantity, purchasePrice, sellingPrice) VALUES
+                                                                                                    (1, 'Battery L17M3P71', 'Lenovo', 'Battery', 5, 35, 60),
+                                                                                                    (2, 'OLED Display iPhone 13', 'Apple OEM', 'Display', 3, 90, 140),
+                                                                                                    (3, 'Thermal paste Arctic MX-4', 'Arctic', 'Cooling', 15, 5, 12),
+                                                                                                    (4, 'NVMe SSD 1TB', 'Samsung', 'Storage', 8, 55, 85);
+
+INSERT INTO ServiceRequest (id, customerId, employeeId, deviceId, title, problemDescription, diagnosis, status, priority, createdAt, completedAt, price) VALUES
+    (1, 1, 3, 1, 'Battery change', 'Laptop only lasted 10 min. without charging', 'Battery only has 18% of its capacity. Needs replacement', 'COMPLETED', 'NORMAL', '2026-12-01 09:30:00', '2026-12-02 14:15:00', 80);
+
+INSERT INTO ServiceRequest (id, customerId, employeeId, deviceId, title, problemDescription, diagnosis, status, priority, createdAt, completedAt, price) VALUES
+    (2, 2, 3, 3, 'Cleaning and paste change', 'PC turns off while running games', 'Cooler clogged with dust, dry thermal paste', 'IN_PROGRESS', 'HIGH', '2026-12-10 11:00:00', NULL, 35);
+
+INSERT INTO ServiceRequest (id, customerId, employeeId, deviceId, title, problemDescription, diagnosis, status, priority, createdAt, completedAt, price) VALUES
+    (3, 1, NULL, 2, 'Display change', 'Touchscreen does not work after the fall', NULL, 'RECEIVED', 'URGENT', '2026-12-11 15:20:00', NULL, 0);
+
+INSERT INTO RequestPart (id, requestId, sparePartId, quantity, unitPrice) VALUES
+                                                                              (1, 1, 1, 1, 60),
+                                                                              (2, 2, 3, 1, 12);
+
+INSERT INTO Payment (id, requestId, amount, paymentMethod, paymentDate) VALUES
+    (1, 1, 80, 'CARD', '2026-12-02 15:00:00');

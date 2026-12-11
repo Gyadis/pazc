@@ -11,4 +11,10 @@ public record SparePart(
         BigDecimal purchasePrice,
         BigDecimal sellingPrice
 ) {
+
+    @Override
+    public String toString() {
+        return name + " (" + quantity + " ks) - " + sellingPrice;
+    }
+
 }

@@ -20,4 +20,10 @@ public record Device(
         SMARTPHONE,
         OTHER
     }
+
+    @Override
+    public String toString() {
+        return manufacturer + " " + model + (serialNumber != null ? " [" + serialNumber + "]" : "");
+    }
+
 }

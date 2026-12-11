@@ -13,4 +13,10 @@ public record User(
         EMPLOYEE,
         ADMIN
     }
+
+    @Override
+    public String toString() {
+        return firstName + " " + lastName + " (" + phone + ")";
+    }
+
 }
