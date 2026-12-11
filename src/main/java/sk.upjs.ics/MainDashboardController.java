@@ -4,8 +4,10 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.stage.Stage;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
 
@@ -72,7 +74,18 @@ public class MainDashboardController {
 
     @FXML
     private void onNewRequestClick() {
-        System.out.println("next step!!11!1");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/NewRequest.fxml"));
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("New Service Request");
+            dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+            dialogStage.setScene(new javafx.scene.Scene(loader.load()));
+            dialogStage.showAndWait();
+
+            loadData();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 }
