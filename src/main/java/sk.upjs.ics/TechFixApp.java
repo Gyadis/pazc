@@ -7,6 +7,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+// запущать с лаунчера
+
 public class TechFixApp extends Application{
 
     @Override
