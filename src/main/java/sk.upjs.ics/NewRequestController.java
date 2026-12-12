@@ -10,35 +10,61 @@ import sk.upjs.ics.users.User;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class NewRequestController {
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER =
+            DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+
+    @FXML private Label formTitleLabel;
     @FXML private ComboBox<User> customerComboBox;
     @FXML private ComboBox<Device> deviceComboBox;
+    @FXML private ComboBox<User> employeeComboBox;
     @FXML private ComboBox<ServiceRequest.Priority> priorityComboBox;
+    @FXML private ComboBox<ServiceRequest.Status> statusComboBox;
     @FXML private TextField titleField;
     @FXML private TextArea descriptionArea;
+    @FXML private TextArea diagnosisArea;
+    @FXML private TextField createdAtField;
+    @FXML private TextField completedAtField;
+    @FXML private TextField priceField;
     @FXML private Label errorLabel;
+    @FXML private Button saveButton;
 
     private List<Device> allDevices;
+    private ServiceRequest requestToEdit;
 
     @FXML
     private void initialize() {
-        List<User> customers = DaoFactory.INSTANCE.getUserDao().findAll().stream()
-                .filter(u -> u.role() == User.Role.CUSTOMER)
+        List<User> allUsers = DaoFactory.INSTANCE.getUserDao().findAll();
+
+        List<User> customers = allUsers.stream()
+                .filter(user -> user.role() == User.Role.CUSTOMER)
                 .toList();
         customerComboBox.setItems(FXCollections.observableArrayList(customers));
 
+        List<User> employees = allUsers.stream()
+                .filter(user -> user.role() == User.Role.EMPLOYEE || user.role() == User.Role.ADMIN)
+                .toList();
+        employeeComboBox.setItems(FXCollections.observableArrayList(employees));
+
         allDevices = DaoFactory.INSTANCE.getDeviceDao().findAll();
+
         customerComboBox.valueProperty().addListener((obs, oldUser, selectedUser) -> {
             if (selectedUser != null) {
                 List<Device> userDevices = allDevices.stream()
-                        .filter(d -> d.user().id().equals(selectedUser.id()))
+                        .filter(device -> device.user().id().equals(selectedUser.id()))
                         .toList();
                 deviceComboBox.setItems(FXCollections.observableArrayList(userDevices));
-                if (!userDevices.isEmpty()) {
-                    deviceComboBox.getSelectionModel().selectFirst();
+
+                if (requestToEdit == null || oldUser == null
+                        || !oldUser.id().equals(selectedUser.id())) {
+                    if (!userDevices.isEmpty()) {
+                        deviceComboBox.getSelectionModel().selectFirst();
+                    }
                 }
             } else {
                 deviceComboBox.getItems().clear();
@@ -46,40 +72,117 @@ public class NewRequestController {
         });
 
         priorityComboBox.setItems(FXCollections.observableArrayList(ServiceRequest.Priority.values()));
-        priorityComboBox.setValue(ServiceRequest.Priority.NORMAL);
+        statusComboBox.setItems(FXCollections.observableArrayList(ServiceRequest.Status.values()));
 
+        priorityComboBox.setValue(ServiceRequest.Priority.NORMAL);
+        statusComboBox.setValue(ServiceRequest.Status.RECEIVED);
+        createdAtField.setText(LocalDateTime.now().format(DATE_TIME_FORMATTER));
+        completedAtField.setText("");
+        priceField.setText("0.00");
+    }
+
+    public void setRequestToEdit(ServiceRequest request) {
+        this.requestToEdit = request;
+
+        formTitleLabel.setText("Edit Service Request");
+        saveButton.setText("Save Changes");
+
+        customerComboBox.setValue(request.customer());
+        deviceComboBox.setValue(request.device());
+        employeeComboBox.setValue(request.employee());
+        priorityComboBox.setValue(request.priority());
+        statusComboBox.setValue(request.status());
+
+        titleField.setText(request.title());
+        descriptionArea.setText(request.problemDescription());
+        diagnosisArea.setText(request.diagnosis() == null ? "" : request.diagnosis());
+        createdAtField.setText(request.createdAt().format(DATE_TIME_FORMATTER));
+        completedAtField.setText(request.completedAt() == null
+                ? ""
+                : request.completedAt().format(DATE_TIME_FORMATTER));
+        priceField.setText(request.price() == null ? "0.00" : request.price().toPlainString());
     }
 
     @FXML
     public void onSaveClick() {
         User customer = customerComboBox.getValue();
         Device device = deviceComboBox.getValue();
+        User employee = employeeComboBox.getValue();
         ServiceRequest.Priority priority = priorityComboBox.getValue();
+        ServiceRequest.Status status = statusComboBox.getValue();
+
         String title = titleField.getText().trim();
         String description = descriptionArea.getText().trim();
+        String diagnosis = diagnosisArea.getText().trim();
+        String createdAtText = createdAtField.getText().trim();
+        String completedAtText = completedAtField.getText().trim();
+        String priceText = priceField.getText().trim();
 
-        if (customer == null || device == null || title.isEmpty() || description.isEmpty()) {
-            errorLabel.setText("Please fill in all fields (Customer, Device, Title, and Description).");
+        if (customer == null || device == null || priority == null || status == null
+                || title.isEmpty() || description.isEmpty() || createdAtText.isEmpty()
+                || priceText.isEmpty()) {
+            showError("Please fill in all required fields.");
             return;
         }
 
-        ServiceRequest newRequest = new ServiceRequest(
-                null,
+        LocalDateTime createdAt;
+        LocalDateTime completedAt;
+        BigDecimal price;
+
+        try {
+            createdAt = LocalDateTime.parse(createdAtText, DATE_TIME_FORMATTER);
+        } catch (DateTimeParseException exception) {
+            showError("Created at must use the format yyyy-MM-ddTHH:mm:ss.");
+            return;
+        }
+
+        try {
+            completedAt = completedAtText.isEmpty()
+                    ? null
+                    : LocalDateTime.parse(completedAtText, DATE_TIME_FORMATTER);
+        } catch (DateTimeParseException exception) {
+            showError("Completed at must use the format yyyy-MM-ddTHH:mm:ss, or be empty.");
+            return;
+        }
+
+        try {
+            price = new BigDecimal(priceText.replace(',', '.'));
+            if (price.compareTo(BigDecimal.ZERO) < 0) {
+                showError("Price cannot be negative.");
+                return;
+            }
+        } catch (NumberFormatException exception) {
+            showError("Price must be a valid number, for example 80.00.");
+            return;
+        }
+
+        if (completedAt != null && completedAt.isBefore(createdAt)) {
+            showError("Completed at cannot be earlier than Created at.");
+            return;
+        }
+
+        ServiceRequest request = new ServiceRequest(
+                requestToEdit == null ? null : requestToEdit.id(),
                 customer,
-                null,
+                employee,
                 device,
                 title,
                 description,
-                null,
-                ServiceRequest.Status.RECEIVED,
+                diagnosis.isEmpty() ? null : diagnosis,
+                status,
                 priority,
-                LocalDateTime.now(),
-                null,
-                BigDecimal.ZERO
+                createdAt,
+                completedAt,
+                price
         );
 
-        DaoFactory.INSTANCE.getServiceRequestDao().save(newRequest);
-        closeWindow();
+        try {
+            DaoFactory.INSTANCE.getServiceRequestDao().save(request);
+            closeWindow();
+        } catch (RuntimeException exception) {
+            exception.printStackTrace();
+            showError("Could not save the service request: " + exception.getMessage());
+        }
     }
 
     @FXML
@@ -87,9 +190,12 @@ public class NewRequestController {
         closeWindow();
     }
 
+    private void showError(String message) {
+        errorLabel.setText(message);
+    }
+
     private void closeWindow() {
         Stage stage = (Stage) titleField.getScene().getWindow();
         stage.close();
     }
-
 }

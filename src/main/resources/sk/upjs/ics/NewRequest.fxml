@@ -4,17 +4,18 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="12" prefWidth="450" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="12" prefWidth="520" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="sk.upjs.ics.NewRequestController">
     <padding>
         <Insets top="20" right="20" bottom="20" left="20"/>
     </padding>
 
-    <Label text="Create New Service Request" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <Label fx:id="formTitleLabel" text="Create New Service Request"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
-    <GridPane hgap="10" vgap="12">
+    <GridPane hgap="10" vgap="10">
         <columnConstraints>
-            <ColumnConstraints minWidth="110" prefWidth="110"/>
+            <ColumnConstraints minWidth="120" prefWidth="120"/>
             <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
 
@@ -26,24 +27,48 @@
         <ComboBox fx:id="deviceComboBox" maxWidth="Infinity" promptText="Select customer first..."
                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-        <Label text="Priority:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="priorityComboBox" maxWidth="Infinity"
+        <Label text="Employee:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="employeeComboBox" maxWidth="Infinity" promptText="Not assigned"
                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-        <Label text="Title:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <TextField fx:id="titleField" promptText="e.g., Screen replacement"
-                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Priority:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="priorityComboBox" maxWidth="Infinity"
+                  GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-        <Label text="Description:" GridPane.rowIndex="4" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
-        <TextArea fx:id="descriptionArea" prefRowCount="4" wrapText="true" promptText="Describe the issue..."
+        <Label text="Status:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="statusComboBox" maxWidth="Infinity"
                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Title:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="titleField" promptText="e.g., Screen replacement"
+                   GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Description:" GridPane.rowIndex="6" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
+        <TextArea fx:id="descriptionArea" prefRowCount="3" wrapText="true"
+                  promptText="Describe the issue..." GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Diagnosis:" GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
+        <TextArea fx:id="diagnosisArea" prefRowCount="2" wrapText="true"
+                  promptText="Technician's diagnosis..." GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+        <Label text="Created at:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+        <TextField fx:id="createdAtField" promptText="yyyy-MM-ddTHH:mm:ss"
+                   GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+        <Label text="Completed at:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+        <TextField fx:id="completedAtField" promptText="yyyy-MM-ddTHH:mm:ss (empty if not completed)"
+                   GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+        <Label text="Price (€):" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+        <TextField fx:id="priceField" promptText="0.00"
+                   GridPane.rowIndex="10" GridPane.columnIndex="1"/>
     </GridPane>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: red;" wrapText="true"/>
 
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button text="Cancel" onAction="#onCancelClick"/>
-        <Button text="Save Request" onAction="#onSaveClick"
+        <Button fx:id="saveButton" text="Save Request" onAction="#onSaveClick"
                 style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
     </HBox>
 </VBox>

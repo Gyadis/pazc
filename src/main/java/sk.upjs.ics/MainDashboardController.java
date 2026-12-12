@@ -5,15 +5,18 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
 
 public class MainDashboardController {
 
-    // requests
+    // Service requests
     @FXML private TableView<ServiceRequest> requestsTable;
     @FXML private TableColumn<ServiceRequest, Long> reqIdCol;
     @FXML private TableColumn<ServiceRequest, String> reqTitleCol;
@@ -23,7 +26,7 @@ public class MainDashboardController {
     @FXML private TableColumn<ServiceRequest, String> reqPriorityCol;
     @FXML private TableColumn<ServiceRequest, Object> reqPriceCol;
 
-    // parts
+    // Spare parts
     @FXML private TableView<SparePart> partsTable;
     @FXML private TableColumn<SparePart, Long> partIdCol;
     @FXML private TableColumn<SparePart, String> partNameCol;
@@ -35,6 +38,7 @@ public class MainDashboardController {
     public void initialize() {
         setupRequestsTable();
         setupPartsTable();
+        setupRequestDoubleClick();
         loadData();
     }
 
@@ -58,6 +62,18 @@ public class MainDashboardController {
         partPriceCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().sellingPrice()));
     }
 
+    private void setupRequestDoubleClick() {
+        requestsTable.setRowFactory(table -> {
+            TableRow<ServiceRequest> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    openEditRequestWindow(row.getItem());
+                }
+            });
+            return row;
+        });
+    }
+
     private void loadData() {
         requestsTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getServiceRequestDao().findAll()
@@ -74,18 +90,38 @@ public class MainDashboardController {
 
     @FXML
     private void onNewRequestClick() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/NewRequest.fxml"));
-            Stage dialogStage = new Stage();
-            dialogStage.setTitle("New Service Request");
-            dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-            dialogStage.setScene(new javafx.scene.Scene(loader.load()));
-            dialogStage.showAndWait();
-
-            loadData();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        openRequestWindow(null);
     }
 
+    private void openEditRequestWindow(ServiceRequest request) {
+        openRequestWindow(request);
+    }
+
+    private void openRequestWindow(ServiceRequest requestToEdit) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/sk/upjs/ics/NewRequest.fxml")
+            );
+
+            Scene scene = new Scene(loader.load());
+            NewRequestController controller = loader.getController();
+
+            Stage dialogStage = new Stage();
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(requestsTable.getScene().getWindow());
+            dialogStage.setScene(scene);
+
+            if (requestToEdit == null) {
+                dialogStage.setTitle("New Service Request");
+            } else {
+                dialogStage.setTitle("Edit Service Request");
+                controller.setRequestToEdit(requestToEdit);
+            }
+
+            dialogStage.showAndWait();
+            loadData();
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+    }
 }
