@@ -49,6 +49,21 @@
                     </TableView>
                 </VBox>
             </Tab>
+
+            <Tab text="Customers">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <TableView fx:id="customersTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="customerIdCol" text="ID" prefWidth="70"/>
+                            <TableColumn fx:id="customerFirstNameCol" text="First name" prefWidth="170"/>
+                            <TableColumn fx:id="customerLastNameCol" text="Last name" prefWidth="170"/>
+                            <TableColumn fx:id="customerPhoneCol" text="Phone" prefWidth="180"/>
+                            <TableColumn fx:id="customerEmailCol" text="Email" prefWidth="250"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
         </TabPane>
     </center>
 </BorderPane>

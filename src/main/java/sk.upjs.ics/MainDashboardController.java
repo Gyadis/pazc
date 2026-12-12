@@ -13,6 +13,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
+import sk.upjs.ics.users.User;
 
 public class MainDashboardController {
 
@@ -34,10 +35,19 @@ public class MainDashboardController {
     @FXML private TableColumn<SparePart, Integer> partQtyCol;
     @FXML private TableColumn<SparePart, Object> partPriceCol;
 
+    // Customers
+    @FXML private TableView<User> customersTable;
+    @FXML private TableColumn<User, Long> customerIdCol;
+    @FXML private TableColumn<User, String> customerFirstNameCol;
+    @FXML private TableColumn<User, String> customerLastNameCol;
+    @FXML private TableColumn<User, String> customerPhoneCol;
+    @FXML private TableColumn<User, String> customerEmailCol;
+
     @FXML
     public void initialize() {
         setupRequestsTable();
         setupPartsTable();
+        setupCustomersTable();
         setupRequestDoubleClick();
         loadData();
     }
@@ -62,6 +72,19 @@ public class MainDashboardController {
         partPriceCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().sellingPrice()));
     }
 
+    private void setupCustomersTable() {
+        customerIdCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().id()));
+        customerFirstNameCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().firstName()));
+        customerLastNameCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().lastName()));
+        customerPhoneCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().phone()));
+        customerEmailCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().email()));
+    }
+
     private void setupRequestDoubleClick() {
         requestsTable.setRowFactory(table -> {
             TableRow<ServiceRequest> row = new TableRow<>();
@@ -80,6 +103,15 @@ public class MainDashboardController {
         ));
         partsTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getSparePartDao().findAll()
+        ));
+        loadCustomers();
+    }
+
+    private void loadCustomers() {
+        customersTable.setItems(FXCollections.observableArrayList(
+                DaoFactory.INSTANCE.getUserDao().findAll().stream()
+                        .filter(user -> user.role() == User.Role.CUSTOMER)
+                        .toList()
         ));
     }
 
