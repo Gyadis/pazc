@@ -5,10 +5,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.devices.Device;
+import sk.upjs.ics.requestParts.RequestPart;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
+import sk.upjs.ics.spareParts.SparePart;
 import sk.upjs.ics.users.User;
 
 import java.math.BigDecimal;
@@ -37,11 +40,17 @@ public class NewRequestController {
     @FXML private Label errorLabel;
     @FXML private Button saveButton;
 
+    @FXML private VBox partsSection;
+    @FXML private ComboBox<SparePart> sparePartComboBox;
+    @FXML private TextField partQtyField;
+    @FXML private ListView<RequestPart> usedPartsListView;
+
     private List<Device> allDevices;
     private ServiceRequest requestToEdit;
 
     @FXML
     private void initialize() {
+
         List<User> allUsers = DaoFactory.INSTANCE.getUserDao().findAll();
 
         List<User> customers = allUsers.stream()
@@ -82,9 +91,17 @@ public class NewRequestController {
         createdAtField.setText(LocalDateTime.now().format(DATE_TIME_FORMATTER));
         completedAtField.setText("");
         priceField.setText("0.00");
+
+        partsSection.setVisible(false);
+        partsSection.setManaged(false);
+        reloadAvailableParts();
     }
 
     public void setRequestToEdit(ServiceRequest request) {
+
+        partsSection.setVisible(true);
+        partsSection.setManaged(true);
+        loadUsedParts();
         this.requestToEdit = request;
 
         formTitleLabel.setText("Edit Service Request");
@@ -267,6 +284,106 @@ public class NewRequestController {
     private void closeWindow() {
         Stage stage = (Stage) titleField.getScene().getWindow();
         stage.close();
+    }
+
+    private void reloadAvailableParts() {
+        List<SparePart> available = DaoFactory.INSTANCE.getSparePartDao().findAll().stream()
+                .filter(p -> p.quantity() > 0)
+                .toList();
+        sparePartComboBox.setItems(FXCollections.observableArrayList(available));
+    }
+
+    private void loadUsedParts() {
+        if (requestToEdit == null) return;
+        List<RequestPart> parts = DaoFactory.INSTANCE.getRequestPartDao().findAll().stream()
+                .filter(rp -> rp.serviceRequest().id().equals(requestToEdit.id()))
+                .toList();
+        usedPartsListView.setItems(FXCollections.observableArrayList(parts));
+    }
+
+    @FXML
+    private void onAddPartToRequestClick() {
+        if (requestToEdit == null) return;
+        SparePart selectedPart = sparePartComboBox.getValue();
+        if (selectedPart == null) {
+            showError("Select a spare part first.");
+            return;
+        }
+
+        int qty;
+        try {
+            qty = Integer.parseInt(partQtyField.getText().trim());
+            if (qty <= 0) {
+                showError("Part quantity must be at least 1.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            showError("Part quantity must be a whole number.");
+            return;
+        }
+
+        if (selectedPart.quantity() < qty) {
+            showError("Not enough parts in stock (available: " + selectedPart.quantity() + ").");
+            return;
+        }
+
+        RequestPart rp = new RequestPart(
+                null,
+                requestToEdit,
+                selectedPart,
+                qty,
+                selectedPart.sellingPrice()
+        );
+        DaoFactory.INSTANCE.getRequestPartDao().save(rp);
+
+        SparePart updatedStock = new SparePart(
+                selectedPart.id(),
+                selectedPart.name(),
+                selectedPart.manufacturer(),
+                selectedPart.category(),
+                selectedPart.quantity() - qty,
+                selectedPart.purchasePrice(),
+                selectedPart.sellingPrice()
+        );
+        DaoFactory.INSTANCE.getSparePartDao().save(updatedStock);
+
+        BigDecimal currentPrice = new BigDecimal(priceField.getText().trim().replace(',', '.'));
+        BigDecimal addedCost = selectedPart.sellingPrice().multiply(BigDecimal.valueOf(qty));
+        priceField.setText(currentPrice.add(addedCost).toPlainString());
+
+        reloadAvailableParts();
+        loadUsedParts();
+        errorLabel.setText("");
+    }
+
+    @FXML
+    private void onRemovePartFromRequestClick() {
+        RequestPart selectedRp = usedPartsListView.getSelectionModel().getSelectedItem();
+        if (selectedRp == null) return;
+
+        DaoFactory.INSTANCE.getRequestPartDao().deleteById(selectedRp.id());
+
+        SparePart stockPart = DaoFactory.INSTANCE.getSparePartDao()
+                .findById(selectedRp.sparePart().id())
+                .orElse(selectedRp.sparePart());
+        SparePart restoredStock = new SparePart(
+                stockPart.id(),
+                stockPart.name(),
+                stockPart.manufacturer(),
+                stockPart.category(),
+                stockPart.quantity() + selectedRp.quantity(),
+                stockPart.purchasePrice(),
+                stockPart.sellingPrice()
+        );
+        DaoFactory.INSTANCE.getSparePartDao().save(restoredStock);
+
+        BigDecimal currentPrice = new BigDecimal(priceField.getText().trim().replace(',', '.'));
+        BigDecimal removedCost = selectedRp.unitPrice().multiply(BigDecimal.valueOf(selectedRp.quantity()));
+        BigDecimal newPrice = currentPrice.subtract(removedCost);
+        priceField.setText(newPrice.max(BigDecimal.ZERO).toPlainString());
+
+        reloadAvailableParts();
+        loadUsedParts();
     }
 
 }

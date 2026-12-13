@@ -11,5 +11,10 @@ public record RequestPart(
         SparePart sparePart,
         int quantity,
         BigDecimal unitPrice
+
 ) {
+    @Override
+    public String toString() {
+        return sparePart.name() + " x" + quantity + " (" + unitPrice + " €/pc)";
+    }
 }

@@ -74,6 +74,21 @@
 
     <Label fx:id="errorLabel" style="-fx-text-fill: red;" wrapText="true"/>
 
+    <VBox fx:id="partsSection" spacing="6">
+        <Separator/>
+        <Label text="Used Spare Parts:" style="-fx-font-weight: bold;"/>
+        <HBox spacing="8">
+            <ComboBox fx:id="sparePartComboBox" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                      promptText="Select spare part from stock..."/>
+            <TextField fx:id="partQtyField" text="1" prefWidth="50" promptText="Qty"/>
+            <Button text="Add Part" onAction="#onAddPartToRequestClick"
+                    style="-fx-background-color: #2980b9; -fx-text-fill: white;"/>
+            <Button text="Remove" onAction="#onRemovePartFromRequestClick"
+                    style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+        </HBox>
+        <ListView fx:id="usedPartsListView" prefHeight="100"/>
+    </VBox>
+
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button text="Cancel" onAction="#onCancelClick"/>
         <Button fx:id="saveButton" text="Save Request" onAction="#onSaveClick"
