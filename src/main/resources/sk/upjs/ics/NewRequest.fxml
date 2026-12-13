@@ -28,8 +28,12 @@
         </HBox>
 
         <Label text="Device:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="deviceComboBox" maxWidth="Infinity" promptText="Select customer first..."
-                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
+            <ComboBox fx:id="deviceComboBox" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                      promptText="Select customer first..."/>
+            <Button text="+" onAction="#onAddDeviceClick" minWidth="38"
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
 
         <Label text="Employee:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <ComboBox fx:id="employeeComboBox" maxWidth="Infinity" promptText="Not assigned"

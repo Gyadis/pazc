@@ -38,6 +38,16 @@
             <Tab text="Spare parts in stock">
                 <VBox spacing="10">
                     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="+ Add Part" onAction="#onAddPartClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button text="+1 Restock" onAction="#onRestockPartClick"
+                                style="-fx-background-color: #2980b9; -fx-text-fill: white;"/>
+                        <Button text="Delete Selected" onAction="#onDeletePartClick"
+                                style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+                    </HBox>
+
                     <TableView fx:id="partsTable" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="partIdCol" text="ID" prefWidth="50"/>
@@ -64,6 +74,29 @@
                             <TableColumn fx:id="customerLastNameCol" text="Last name" prefWidth="170"/>
                             <TableColumn fx:id="customerPhoneCol" text="Phone" prefWidth="180"/>
                             <TableColumn fx:id="customerEmailCol" text="Email" prefWidth="250"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <Tab text="Devices">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="+ Add Device" onAction="#onAddDeviceClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button text="Delete Selected" onAction="#onDeleteDeviceClick"
+                                style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+                    </HBox>
+                    <TableView fx:id="devicesTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="devIdCol" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="devOwnerCol" text="Owner" prefWidth="170"/>
+                            <TableColumn fx:id="devTypeCol" text="Type" prefWidth="120"/>
+                            <TableColumn fx:id="devManufCol" text="Manufacturer" prefWidth="140"/>
+                            <TableColumn fx:id="devModelCol" text="Model" prefWidth="180"/>
+                            <TableColumn fx:id="devSerialCol" text="Serial Number" prefWidth="140"/>
+                            <TableColumn fx:id="devDescCol" text="Description" prefWidth="220"/>
                         </columns>
                     </TableView>
                 </VBox>

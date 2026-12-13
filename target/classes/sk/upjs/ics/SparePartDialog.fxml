@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" prefWidth="420" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.ics.SparePartDialogController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label fx:id="titleLabel" text="Add Spare Part" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="120" prefWidth="120"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Part Name:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="nameField" promptText="e.g., NVMe SSD 1TB" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Manufacturer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="manufacturerField" promptText="e.g., Samsung" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Category:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="categoryField" promptText="e.g., Storage, Batteries" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Quantity (pcs):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="quantityField" promptText="0" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Purchase Price (€):" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="purchasePriceField" promptText="0.00" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Selling Price (€):" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="sellingPriceField" promptText="0.00" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="errorLabel" style="-fx-text-fill: red;" wrapText="true"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancel" onAction="#onCancelClick"/>
+        <Button text="Save Part" onAction="#onSaveClick"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>

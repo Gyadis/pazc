@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" prefWidth="420" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.ics.NewDeviceController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Add New Device" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="110" prefWidth="110"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Owner:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="ownerComboBox" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Device Type:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="typeComboBox" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Manufacturer:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="manufacturerField" promptText="e.g., Apple, Lenovo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Model:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="modelField" promptText="e.g., MacBook Pro 14" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Serial Number:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="serialField" promptText="Optional" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Description:" GridPane.rowIndex="5" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
+        <TextArea fx:id="descriptionArea" prefRowCount="2" wrapText="true" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="errorLabel" style="-fx-text-fill: red;" wrapText="true"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancel" onAction="#onCancelClick"/>
+        <Button text="Save Device" onAction="#onSaveClick"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>

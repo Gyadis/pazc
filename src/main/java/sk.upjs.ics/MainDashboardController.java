@@ -6,11 +6,13 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import sk.upjs.ics.devices.Device;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
 import sk.upjs.ics.users.User;
@@ -26,6 +28,16 @@ public class MainDashboardController {
     @FXML private TableColumn<ServiceRequest, String> reqStatusCol;
     @FXML private TableColumn<ServiceRequest, String> reqPriorityCol;
     @FXML private TableColumn<ServiceRequest, Object> reqPriceCol;
+
+    // Devices
+    @FXML private TableView<Device> devicesTable;
+    @FXML private TableColumn<Device, Long> devIdCol;
+    @FXML private TableColumn<Device, String> devOwnerCol;
+    @FXML private TableColumn<Device, String> devTypeCol;
+    @FXML private TableColumn<Device, String> devManufCol;
+    @FXML private TableColumn<Device, String> devModelCol;
+    @FXML private TableColumn<Device, String> devSerialCol;
+    @FXML private TableColumn<Device, String> devDescCol;
 
     // Spare parts
     @FXML private TableView<SparePart> partsTable;
@@ -45,6 +57,7 @@ public class MainDashboardController {
 
     @FXML
     public void initialize() {
+        setupDevicesTable();
         setupRequestsTable();
         setupPartsTable();
         setupCustomersTable();
@@ -70,6 +83,16 @@ public class MainDashboardController {
         partManufCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().manufacturer()));
         partQtyCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().quantity()));
         partPriceCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().sellingPrice()));
+
+        partsTable.setRowFactory(tv -> {
+            TableRow<SparePart> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    openPartDialog(row.getItem());
+                }
+            });
+            return row;
+        });
     }
 
     private void setupCustomersTable() {
@@ -98,6 +121,9 @@ public class MainDashboardController {
     }
 
     private void loadData() {
+        devicesTable.setItems(FXCollections.observableArrayList(
+                DaoFactory.INSTANCE.getDeviceDao().findAll()
+        ));
         requestsTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getServiceRequestDao().findAll()
         ));
@@ -183,6 +209,135 @@ public class MainDashboardController {
             loadData();
         } catch (Exception exception) {
             exception.printStackTrace();
+        }
+    }
+
+    private void setupDevicesTable() {
+        devIdCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().id()));
+        devOwnerCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().user().firstName() + " " + cell.getValue().user().lastName()));
+        devTypeCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().deviceType().name()));
+        devManufCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().manufacturer()));
+        devModelCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().model()));
+        devSerialCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().serialNumber() == null ? "" : cell.getValue().serialNumber()));
+        devDescCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().description() == null ? "" : cell.getValue().description()));
+
+        devicesTable.setRowFactory(tv -> {
+            TableRow<Device> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    openDeviceWindow(row.getItem());
+                }
+            });
+            return row;
+        });
+    }
+
+    @FXML
+    private void onAddDeviceClick() {
+        openDeviceWindow(null);
+    }
+
+    private void openDeviceWindow(Device deviceToEdit) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/NewDevice.fxml"));
+            Scene scene = new Scene(loader.load());
+            NewDeviceController controller = loader.getController();
+            if (deviceToEdit != null) {
+                controller.setDeviceToEdit(deviceToEdit);
+            }
+
+            Stage stage = new Stage();
+            stage.setTitle(deviceToEdit == null ? "New Device" : "Edit Device");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(devicesTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+
+            loadData();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onDeleteDeviceClick() {
+        Device selected = devicesTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        try {
+            DaoFactory.INSTANCE.getDeviceDao().deleteById(selected.id());
+            loadData();
+        } catch (RuntimeException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Cannot Delete Device");
+            alert.setHeaderText("Device is linked to existing service requests");
+            alert.setContentText("Delete or reassign the service requests for this device first.");
+            alert.showAndWait();
+        }
+    }
+
+    @FXML
+    private void onAddPartClick() {
+        openPartDialog(null);
+    }
+
+    private void openPartDialog(SparePart partToEdit) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/SparePartDialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            SparePartDialogController controller = loader.getController();
+            if (partToEdit != null) {
+                controller.setPartToEdit(partToEdit);
+            }
+
+            Stage stage = new Stage();
+            stage.setTitle(partToEdit == null ? "Add Spare Part" : "Edit Spare Part");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(partsTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+
+            loadData();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onRestockPartClick() {
+        SparePart selected = partsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        SparePart updated = new SparePart(
+                selected.id(),
+                selected.name(),
+                selected.manufacturer(),
+                selected.category(),
+                selected.quantity() + 1,
+                selected.purchasePrice(),
+                selected.sellingPrice()
+        );
+        DaoFactory.INSTANCE.getSparePartDao().save(updated);
+        loadData();
+    }
+
+    @FXML
+    private void onDeletePartClick() {
+        SparePart selected = partsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        try {
+            DaoFactory.INSTANCE.getSparePartDao().deleteById(selected.id());
+            loadData();
+        } catch (RuntimeException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Cannot Delete Spare Part");
+            alert.setHeaderText("Part is used in existing service requests");
+            alert.setContentText("This spare part cannot be deleted because it is referenced in request parts.");
+            alert.showAndWait();
         }
     }
 }

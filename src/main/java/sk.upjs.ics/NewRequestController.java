@@ -226,6 +226,36 @@ public class NewRequestController {
     }
 
     @FXML
+    private void onAddDeviceClick() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/NewDevice.fxml"));
+            Scene scene = new Scene(loader.load());
+            NewDeviceController controller = loader.getController();
+            controller.setPreselectedOwner(customerComboBox.getValue());
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("New Device");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(deviceComboBox.getScene().getWindow());
+            dialogStage.setScene(scene);
+            dialogStage.showAndWait();
+
+            Device created = controller.getCreatedDevice();
+            if (created != null) {
+                allDevices.add(created);
+                if (customerComboBox.getValue() != null
+                        && customerComboBox.getValue().id().equals(created.user().id())) {
+                    deviceComboBox.getItems().add(created);
+                    deviceComboBox.setValue(created);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Could not open the new device window.");
+        }
+    }
+
+    @FXML
     private void onCancelClick() {
         closeWindow();
     }
@@ -238,4 +268,5 @@ public class NewRequestController {
         Stage stage = (Stage) titleField.getScene().getWindow();
         stage.close();
     }
+
 }
