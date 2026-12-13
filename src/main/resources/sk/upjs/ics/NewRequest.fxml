@@ -20,8 +20,12 @@
         </columnConstraints>
 
         <Label text="Customer:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="customerComboBox" maxWidth="Infinity" promptText="Select customer..."
-                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
+            <ComboBox fx:id="customerComboBox" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                      promptText="Select customer..."/>
+            <Button text="+" onAction="#onAddCustomerClick" minWidth="38"
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
 
         <Label text="Device:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <ComboBox fx:id="deviceComboBox" maxWidth="Infinity" promptText="Select customer first..."

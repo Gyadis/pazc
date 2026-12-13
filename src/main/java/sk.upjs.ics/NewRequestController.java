@@ -2,7 +2,10 @@ package sk.upjs.ics;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.devices.Device;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
@@ -104,6 +107,39 @@ public class NewRequestController {
     }
 
     @FXML
+    private void onAddCustomerClick() {
+        User createdCustomer = openNewCustomerWindow();
+        if (createdCustomer != null) {
+            customerComboBox.getItems().add(createdCustomer);
+            customerComboBox.setValue(createdCustomer);
+        }
+    }
+
+    private User openNewCustomerWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/sk/upjs/ics/NewCustomer.fxml")
+            );
+
+            Scene scene = new Scene(loader.load());
+            NewCustomerController controller = loader.getController();
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("New Customer");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(customerComboBox.getScene().getWindow());
+            dialogStage.setScene(scene);
+            dialogStage.showAndWait();
+
+            return controller.getCreatedCustomer();
+        } catch (Exception exception) {
+            exception.printStackTrace();
+            showError("Could not open the new customer window.");
+            return null;
+        }
+    }
+
+    @FXML
     public void onSaveClick() {
         User customer = customerComboBox.getValue();
         Device device = deviceComboBox.getValue();
@@ -149,6 +185,10 @@ public class NewRequestController {
             price = new BigDecimal(priceText.replace(',', '.'));
             if (price.compareTo(BigDecimal.ZERO) < 0) {
                 showError("Price cannot be negative.");
+                return;
+            }
+            if (price.compareTo(new BigDecimal("999999.99")) > 0) {
+                showError("Price cannot exceed 999999.99.");
                 return;
             }
         } catch (NumberFormatException exception) {

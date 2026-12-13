@@ -53,6 +53,10 @@
             <Tab text="Customers">
                 <VBox spacing="10">
                     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Button text="+ New customer" onAction="#onNewCustomerClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    </HBox>
                     <TableView fx:id="customersTable" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="customerIdCol" text="ID" prefWidth="70"/>

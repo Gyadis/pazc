@@ -125,6 +125,35 @@ public class MainDashboardController {
         openRequestWindow(null);
     }
 
+    @FXML
+    private void onNewCustomerClick() {
+        openNewCustomerWindow();
+    }
+
+    private User openNewCustomerWindow() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/sk/upjs/ics/NewCustomer.fxml")
+            );
+
+            Scene scene = new Scene(loader.load());
+            NewCustomerController controller = loader.getController();
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("New Customer");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(customersTable.getScene().getWindow());
+            dialogStage.setScene(scene);
+            dialogStage.showAndWait();
+
+            loadCustomers();
+            return controller.getCreatedCustomer();
+        } catch (Exception exception) {
+            exception.printStackTrace();
+            return null;
+        }
+    }
+
     private void openEditRequestWindow(ServiceRequest request) {
         openRequestWindow(request);
     }
