@@ -2,6 +2,7 @@ package sk.upjs.ics;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import sk.upjs.ics.users.User;
@@ -13,8 +14,21 @@ public class NewCustomerController {
     @FXML private TextField phoneField;
     @FXML private TextField emailField;
     @FXML private Label errorLabel;
+    @FXML private Label formTitle;
+    @FXML private Button saveButton;
 
     private User createdCustomer;
+    private User customerToEdit;
+
+    public void setCustomerToEdit(User customer) {
+        this.customerToEdit = customer;
+        formTitle.setText("Edit Customer");
+        saveButton.setText("Save changes");
+        firstNameField.setText(customer.firstName());
+        lastNameField.setText(customer.lastName());
+        phoneField.setText(customer.phone());
+        emailField.setText(customer.email() == null ? "" : customer.email());
+    }
 
     public User getCreatedCustomer() {
         return createdCustomer;
@@ -58,7 +72,7 @@ public class NewCustomerController {
         }
 
         User customer = new User(
-                null,
+                customerToEdit == null ? null : customerToEdit.id(),
                 firstName,
                 lastName,
                 phone,

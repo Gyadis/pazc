@@ -57,6 +57,39 @@ public class AuthService {
         userDao.updatePasswordHash(employee.id(), passwordEncoder.encode(password));
     }
 
+
+    public void updateEmployee(Long employeeId, String firstName, String lastName,
+                               String phone, String email, String newPassword) {
+        if (!Session.isAdmin()) {
+            throw new SecurityException("Only an administrator can edit employee accounts.");
+        }
+        User existing = userDao.findById(employeeId)
+                .filter(user -> user.role() == User.Role.EMPLOYEE)
+                .orElseThrow(() -> new IllegalArgumentException("Employee was not found."));
+
+        String normalizedEmail = email == null ? "" : email.trim();
+        if (normalizedEmail.isEmpty()) {
+            throw new IllegalArgumentException("Email is required.");
+        }
+        userDao.findByEmail(normalizedEmail).ifPresent(user -> {
+            if (!user.id().equals(employeeId)) {
+                throw new IllegalArgumentException("A user with this email already exists.");
+            }
+        });
+        if (firstName == null || firstName.isBlank() || lastName == null || lastName.isBlank()
+                || phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("First name, last name and phone are required.");
+        }
+
+        userDao.save(new User(existing.id(), firstName.trim(), lastName.trim(),
+                phone.trim(), normalizedEmail, User.Role.EMPLOYEE));
+
+        if (newPassword != null && !newPassword.isBlank()) {
+            validatePassword(newPassword);
+            userDao.updatePasswordHash(employeeId, passwordEncoder.encode(newPassword));
+        }
+    }
+
     private void validatePassword(String password) {
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("Password must contain at least 8 characters.");

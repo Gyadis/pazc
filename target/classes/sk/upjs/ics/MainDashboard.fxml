@@ -94,7 +94,10 @@
             <Tab text="Customers">
                 <VBox spacing="10">
                     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
-                    <HBox alignment="CENTER_RIGHT">
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Label text="Double-click a customer to edit their details."
+                               style="-fx-text-fill: #7f8c8d;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
                         <Button text="+ New customer" onAction="#onNewCustomerClick"
                                 style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
                     </HBox>
@@ -105,6 +108,28 @@
                             <TableColumn fx:id="customerLastNameCol" text="Last name" prefWidth="170"/>
                             <TableColumn fx:id="customerPhoneCol" text="Phone" prefWidth="180"/>
                             <TableColumn fx:id="customerEmailCol" text="Email" prefWidth="250"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <Tab fx:id="employeesTab" text="Employees">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Label text="Double-click an employee to edit their details or password."
+                               style="-fx-text-fill: #7f8c8d;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Add employee" onAction="#onManageEmployeesClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    </HBox>
+                    <TableView fx:id="employeesTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="employeeIdCol" text="ID" prefWidth="70"/>
+                            <TableColumn fx:id="employeeFirstNameCol" text="First name" prefWidth="180"/>
+                            <TableColumn fx:id="employeeLastNameCol" text="Last name" prefWidth="180"/>
+                            <TableColumn fx:id="employeePhoneCol" text="Phone" prefWidth="180"/>
+                            <TableColumn fx:id="employeeEmailCol" text="Email" prefWidth="260"/>
                         </columns>
                     </TableView>
                 </VBox>

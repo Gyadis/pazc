@@ -93,6 +93,14 @@ public class MainDashboardController {
     @FXML private TableColumn<User, String> customerPhoneCol;
     @FXML private TableColumn<User, String> customerEmailCol;
 
+    @FXML private Tab employeesTab;
+    @FXML private TableView<User> employeesTable;
+    @FXML private TableColumn<User, Long> employeeIdCol;
+    @FXML private TableColumn<User, String> employeeFirstNameCol;
+    @FXML private TableColumn<User, String> employeeLastNameCol;
+    @FXML private TableColumn<User, String> employeePhoneCol;
+    @FXML private TableColumn<User, String> employeeEmailCol;
+
     @FXML
     public void initialize() {
         if (Session.getCurrentUser() == null) {
@@ -103,6 +111,10 @@ public class MainDashboardController {
                 + " (" + loggedIn.role() + ")");
         manageEmployeesButton.setVisible(Session.isAdmin());
         manageEmployeesButton.setManaged(Session.isAdmin());
+        employeesTab.setDisable(!Session.isAdmin());
+        if (!Session.isAdmin()) {
+            employeesTab.getTabPane().getTabs().remove(employeesTab);
+        }
         boolean showMyRequests = loggedIn.role() == User.Role.EMPLOYEE
                 || loggedIn.role() == User.Role.ADMIN;
         if (!showMyRequests) {
@@ -114,6 +126,7 @@ public class MainDashboardController {
         setupMyRequestsTable();
         setupPartsTable();
         setupCustomersTable();
+        setupEmployeesTable();
         setupPaymentsTable();
         setupRequestDoubleClick();
         loadData();
@@ -134,6 +147,7 @@ public class MainDashboardController {
             stage.initOwner(requestsTable.getScene().getWindow());
             stage.setScene(scene);
             stage.showAndWait();
+            loadData();
         } catch (Exception e) {
             showError("Could not open employee form: " + e.getMessage());
         }
@@ -275,7 +289,34 @@ public class MainDashboardController {
         customerPhoneCol.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().phone()));
         customerEmailCol.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().email()));
+                new SimpleStringProperty(cell.getValue().email() == null ? "" : cell.getValue().email()));
+        customersTable.setRowFactory(table -> {
+            TableRow<User> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    openCustomerEditDialog(row.getItem());
+                }
+            });
+            return row;
+        });
+    }
+
+    private void setupEmployeesTable() {
+        employeeIdCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().id()));
+        employeeFirstNameCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().firstName()));
+        employeeLastNameCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().lastName()));
+        employeePhoneCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().phone()));
+        employeeEmailCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().email() == null ? "" : cell.getValue().email()));
+        employeesTable.setRowFactory(table -> {
+            TableRow<User> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty() && Session.isAdmin()) {
+                    openEmployeeEditDialog(row.getItem());
+                }
+            });
+            return row;
+        });
     }
 
     private void setupRequestDoubleClick() {
@@ -317,6 +358,7 @@ public class MainDashboardController {
                 DaoFactory.INSTANCE.getSparePartDao().findAll()
         ));
         loadCustomers();
+        loadEmployees();
         loadPayments();
     }
 
@@ -348,6 +390,56 @@ public class MainDashboardController {
                         .filter(user -> user.role() == User.Role.CUSTOMER)
                         .toList()
         ));
+    }
+
+    private void loadEmployees() {
+        if (Session.isAdmin()) {
+            employeesTable.setItems(FXCollections.observableArrayList(
+                    DaoFactory.INSTANCE.getUserDao().findAll().stream()
+                            .filter(user -> user.role() == User.Role.EMPLOYEE)
+                            .toList()
+            ));
+        }
+    }
+
+    private void openCustomerEditDialog(User customer) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/NewCustomer.fxml"));
+            Scene scene = new Scene(loader.load());
+            NewCustomerController controller = loader.getController();
+            controller.setCustomerToEdit(customer);
+            Stage stage = new Stage();
+            stage.setTitle("Edit Customer");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(customersTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+            loadData();
+        } catch (Exception e) {
+            showError("Could not open customer editor: " + e.getMessage());
+        }
+    }
+
+    private void openEmployeeEditDialog(User employee) {
+        if (!Session.isAdmin()) {
+            showAccessDenied();
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/EmployeeEditDialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            EmployeeEditDialogController controller = loader.getController();
+            controller.setEmployee(employee);
+            Stage stage = new Stage();
+            stage.setTitle("Edit Employee");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(employeesTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+            loadData();
+        } catch (Exception e) {
+            showError("Could not open employee editor: " + e.getMessage());
+        }
     }
 
     @FXML
