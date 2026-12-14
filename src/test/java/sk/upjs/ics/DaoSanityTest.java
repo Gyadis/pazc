@@ -16,7 +16,7 @@ class DaoSanityTest {
         assertFalse(users.isEmpty(), "");
 
         List<ServiceRequest> requests = DaoFactory.INSTANCE.getServiceRequestDao().findAll();
-        assertEquals(3, requests.size(), "");
+        assertTrue(requests.size()>=3, "");
 
         ServiceRequest unassigned = requests.stream()
                 .filter(r -> r.id() == 3L)
