@@ -42,6 +42,38 @@ public class MysqlUserDao implements UserDao {
     }
 
     @Override
+    public Optional<User> findByEmail(String email) {
+        List<User> users = jdbcTemplate.query(
+                "SELECT id, firstName, lastName, phone, email, role FROM User WHERE LOWER(email) = LOWER(?)",
+                userRowMapper, email
+        );
+        return users.stream().findFirst();
+    }
+
+    @Override
+    public Optional<String> findPasswordHashByEmail(String email) {
+        List<String> hashes = jdbcTemplate.query(
+                "SELECT passwordHash FROM User WHERE LOWER(email) = LOWER(?) AND passwordHash IS NOT NULL",
+                (rs, rowNum) -> rs.getString("passwordHash"), email
+        );
+        return hashes.stream().findFirst();
+    }
+
+    @Override
+    public void updatePasswordHash(Long userId, String passwordHash) {
+        jdbcTemplate.update("UPDATE User SET passwordHash = ? WHERE id = ?", passwordHash, userId);
+    }
+
+    @Override
+    public boolean hasAdminWithPassword() {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM User WHERE role = 'ADMIN' AND passwordHash IS NOT NULL",
+                Integer.class
+        );
+        return count != null && count > 0;
+    }
+
+    @Override
     public User save(User user) {
         if (user.id() == null) {
             String sql = "INSERT INTO User (firstName, lastName, phone, email, role) VALUES (?, ?, ?, ?, ?)";

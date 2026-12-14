@@ -94,3 +94,13 @@ erDiagram
         string paymentMethod
     }
 ```
+
+
+## Authentication and roles
+
+The application starts with the TechFix sign-in window. Only `EMPLOYEE` and `ADMIN` accounts can sign in; `CUSTOMER` rows remain customer records and do not have application access.
+
+### Fresh database
+Run `SQL/TechFix_DDL.sql` to create the database and sample data. On the first application launch, select **Initial administrator setup** and configure a password for the seeded administrator (`admin@techfix.sk`). Passwords are stored as BCrypt hashes, never as plain text.
+
+An administrator can create employee accounts from **+ Add employee**. New accounts are assigned the `EMPLOYEE` role automatically. Passwords must contain at least 8 characters. Customers created from the customer form do not receive login credentials.

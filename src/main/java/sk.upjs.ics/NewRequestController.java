@@ -9,6 +9,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.devices.Device;
+import sk.upjs.ics.auth.Session;
 import sk.upjs.ics.requestParts.RequestPart;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
@@ -62,6 +63,10 @@ public class NewRequestController {
                 .filter(user -> user.role() == User.Role.EMPLOYEE || user.role() == User.Role.ADMIN)
                 .toList();
         employeeComboBox.setItems(FXCollections.observableArrayList(employees));
+        if (Session.getCurrentUser() != null
+                && Session.getCurrentUser().role() == User.Role.EMPLOYEE) {
+            employeeComboBox.setValue(Session.getCurrentUser());
+        }
 
         allDevices = DaoFactory.INSTANCE.getDeviceDao().findAll();
 

@@ -8,11 +8,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tab;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import sk.upjs.ics.auth.Session;
 import sk.upjs.ics.devices.Device;
 import sk.upjs.ics.payments.Payment;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
@@ -25,12 +29,26 @@ import java.util.HashMap;
 
 public class MainDashboardController {
 
+    @FXML private Label currentUserLabel;
+    @FXML private Button manageEmployeesButton;
+
     // Service requests
     @FXML private TableView<ServiceRequest> requestsTable;
     @FXML private TableColumn<ServiceRequest, Long> reqIdCol;
     @FXML private TableColumn<ServiceRequest, String> reqTitleCol;
     @FXML private TableColumn<ServiceRequest, String> reqCustomerCol;
+    @FXML private TableColumn<ServiceRequest, String> reqEmployeeCol;
     @FXML private TableColumn<ServiceRequest, String> reqDeviceCol;
+
+    @FXML private Tab myRequestsTab;
+    @FXML private TableView<ServiceRequest> myRequestsTable;
+    @FXML private TableColumn<ServiceRequest, Long> myReqIdCol;
+    @FXML private TableColumn<ServiceRequest, String> myReqTitleCol;
+    @FXML private TableColumn<ServiceRequest, String> myReqCustomerCol;
+    @FXML private TableColumn<ServiceRequest, String> myReqDeviceCol;
+    @FXML private TableColumn<ServiceRequest, String> myReqStatusCol;
+    @FXML private TableColumn<ServiceRequest, String> myReqPriorityCol;
+    @FXML private TableColumn<ServiceRequest, Object> myReqPriceCol;
     @FXML private TableColumn<ServiceRequest, String> reqStatusCol;
     @FXML private TableColumn<ServiceRequest, String> reqPriorityCol;
     @FXML private TableColumn<ServiceRequest, Object> reqPriceCol;
@@ -77,8 +95,23 @@ public class MainDashboardController {
 
     @FXML
     public void initialize() {
+        if (Session.getCurrentUser() == null) {
+            throw new IllegalStateException("No authenticated user in session.");
+        }
+        User loggedIn = Session.getCurrentUser();
+        currentUserLabel.setText(loggedIn.firstName() + " " + loggedIn.lastName()
+                + " (" + loggedIn.role() + ")");
+        manageEmployeesButton.setVisible(Session.isAdmin());
+        manageEmployeesButton.setManaged(Session.isAdmin());
+        boolean showMyRequests = loggedIn.role() == User.Role.EMPLOYEE
+                || loggedIn.role() == User.Role.ADMIN;
+        if (!showMyRequests) {
+            myRequestsTab.getTabPane().getTabs().remove(myRequestsTab);
+        }
+
         setupDevicesTable();
         setupRequestsTable();
+        setupMyRequestsTable();
         setupPartsTable();
         setupCustomersTable();
         setupPaymentsTable();
@@ -86,11 +119,65 @@ public class MainDashboardController {
         loadData();
     }
 
+    @FXML
+    private void onManageEmployeesClick() {
+        if (!Session.isAdmin()) {
+            showAccessDenied();
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/EmployeeDialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+            stage.setTitle("Create Employee");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(requestsTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+        } catch (Exception e) {
+            showError("Could not open employee form: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onLogoutClick() {
+        Session.clear();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/Login.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = (Stage) requestsTable.getScene().getWindow();
+            stage.setTitle("TechFix - Sign in");
+            stage.setScene(scene);
+            stage.setResizable(false);
+            stage.sizeToScene();
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            showError("Could not return to login: " + e.getMessage());
+        }
+    }
+
+    private void showAccessDenied() {
+        showError("This action is available only to an administrator.");
+    }
+
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("TechFix");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
     private void setupRequestsTable() {
         reqIdCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().id()));
         reqTitleCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().title()));
         reqCustomerCol.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().customer().firstName() + " " + cell.getValue().customer().lastName()));
+        reqEmployeeCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().employee() == null
+                        ? "not assigned"
+                        : cell.getValue().employee().firstName() + " "
+                                + cell.getValue().employee().lastName()));
         reqDeviceCol.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().device().manufacturer() + " " + cell.getValue().device().model()));
         reqStatusCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().status().name()));
@@ -103,6 +190,35 @@ public class MainDashboardController {
                 getRemainingAmount(cell.getValue())));
         reqPaymentStatusCol.setCellValueFactory(cell -> new SimpleStringProperty(
                 getPaymentStatus(cell.getValue())));
+    }
+
+    private void setupMyRequestsTable() {
+        myReqIdCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().id()));
+        myReqTitleCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().title()));
+        myReqCustomerCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().customer().firstName() + " "
+                        + cell.getValue().customer().lastName()));
+        myReqDeviceCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().device().manufacturer() + " "
+                        + cell.getValue().device().model()));
+        myReqStatusCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().status().name()));
+        myReqPriorityCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().priority().name()));
+        myReqPriceCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().price()));
+
+        myRequestsTable.setRowFactory(table -> {
+            TableRow<ServiceRequest> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    openEditRequestWindow(row.getItem());
+                }
+            });
+            return row;
+        });
     }
 
     private BigDecimal getPaidAmount(Long requestId) {
@@ -185,9 +301,18 @@ public class MainDashboardController {
         devicesTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getDeviceDao().findAll()
         ));
-        requestsTable.setItems(FXCollections.observableArrayList(
-                DaoFactory.INSTANCE.getServiceRequestDao().findAll()
-        ));
+        var allRequests = DaoFactory.INSTANCE.getServiceRequestDao().findAll();
+        requestsTable.setItems(FXCollections.observableArrayList(allRequests));
+
+        User loggedIn = Session.getCurrentUser();
+        if (loggedIn != null) {
+            myRequestsTable.setItems(FXCollections.observableArrayList(
+                    allRequests.stream()
+                            .filter(request -> request.employee() != null
+                                    && request.employee().id().equals(loggedIn.id()))
+                            .toList()
+            ));
+        }
         partsTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getSparePartDao().findAll()
         ));
@@ -357,13 +482,6 @@ public class MainDashboardController {
     private void showInfo(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setHeaderText("Payment error");
         alert.setContentText(message);
         alert.showAndWait();
     }

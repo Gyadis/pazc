@@ -9,7 +9,8 @@ CREATE TABLE User
     firstName   VARCHAR(30) NOT NULL,
     lastName    VARCHAR(30) NOT NULL,
     phone       VARCHAR(20) NOT NULL,
-    email       VARCHAR(60),
+    email       VARCHAR(60) UNIQUE,
+    passwordHash VARCHAR(255) NULL,
     role        VARCHAR(20) NOT NULL CHECK (role IN ('CUSTOMER', 'EMPLOYEE', 'ADMIN'))
 );
 
