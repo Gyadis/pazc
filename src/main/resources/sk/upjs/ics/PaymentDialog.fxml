@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="sk.upjs.ics.PaymentDialogController"
+            prefWidth="560" prefHeight="430"
+            style="-fx-background-color: #f4f4f4;">
+    <top>
+        <VBox spacing="8" style="-fx-background-color: #2c3e50; -fx-padding: 18;">
+            <Label text="Register Payment"
+                   style="-fx-text-fill: white; -fx-font-size: 21px; -fx-font-weight: bold;"/>
+            <Label text="Record a payment for a service request."
+                   style="-fx-text-fill: #ecf0f1;"/>
+        </VBox>
+    </top>
+    <center>
+        <GridPane hgap="14" vgap="18">
+            <padding><Insets top="24" right="24" bottom="20" left="24"/></padding>
+
+            <Label text="Service request:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="requestComboBox" maxWidth="Infinity"
+                      GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Payment amount (€):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="amountField" promptText="e.g. 50.00"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Payment method:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="methodComboBox" maxWidth="Infinity"
+                      GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Payment date:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="paymentDatePicker" maxWidth="Infinity"
+                        GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label fx:id="balanceLabel" wrapText="true"
+                   style="-fx-text-fill: #34495e; -fx-font-weight: bold;"
+                   GridPane.rowIndex="4" GridPane.columnIndex="0"
+                   GridPane.columnSpan="2"/>
+            <columnConstraints>
+                <ColumnConstraints minWidth="145"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+        </GridPane>
+    </center>
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_RIGHT"
+              style="-fx-padding: 12 20 18 20;">
+            <Button text="Cancel" onAction="#onCancelClick"/>
+            <Button text="Save Payment" onAction="#onSaveClick"
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
+    </bottom>
+</BorderPane>

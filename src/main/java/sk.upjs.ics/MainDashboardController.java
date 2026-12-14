@@ -3,6 +3,7 @@ package sk.upjs.ics;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -13,9 +14,14 @@ import javafx.scene.control.TableView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.devices.Device;
+import sk.upjs.ics.payments.Payment;
 import sk.upjs.ics.serviceRequests.ServiceRequest;
 import sk.upjs.ics.spareParts.SparePart;
 import sk.upjs.ics.users.User;
+
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.HashMap;
 
 public class MainDashboardController {
 
@@ -28,6 +34,11 @@ public class MainDashboardController {
     @FXML private TableColumn<ServiceRequest, String> reqStatusCol;
     @FXML private TableColumn<ServiceRequest, String> reqPriorityCol;
     @FXML private TableColumn<ServiceRequest, Object> reqPriceCol;
+    @FXML private TableColumn<ServiceRequest, Object> reqPaidCol;
+    @FXML private TableColumn<ServiceRequest, Object> reqRemainingCol;
+    @FXML private TableColumn<ServiceRequest, String> reqPaymentStatusCol;
+
+    private Map<Long, BigDecimal> paidAmountsByRequest = new HashMap<>();
 
     // Devices
     @FXML private TableView<Device> devicesTable;
@@ -47,6 +58,15 @@ public class MainDashboardController {
     @FXML private TableColumn<SparePart, Integer> partQtyCol;
     @FXML private TableColumn<SparePart, Object> partPriceCol;
 
+    // Payments
+    @FXML private TableView<Payment> paymentsTable;
+    @FXML private TableColumn<Payment, Long> paymentIdCol;
+    @FXML private TableColumn<Payment, Long> paymentRequestCol;
+    @FXML private TableColumn<Payment, String> paymentCustomerCol;
+    @FXML private TableColumn<Payment, Object> paymentAmountCol;
+    @FXML private TableColumn<Payment, String> paymentMethodCol;
+    @FXML private TableColumn<Payment, String> paymentDateCol;
+
     // Customers
     @FXML private TableView<User> customersTable;
     @FXML private TableColumn<User, Long> customerIdCol;
@@ -61,6 +81,7 @@ public class MainDashboardController {
         setupRequestsTable();
         setupPartsTable();
         setupCustomersTable();
+        setupPaymentsTable();
         setupRequestDoubleClick();
         loadData();
     }
@@ -75,6 +96,39 @@ public class MainDashboardController {
         reqStatusCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().status().name()));
         reqPriorityCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().priority().name()));
         reqPriceCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().price()));
+
+        reqPaidCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(
+                getPaidAmount(cell.getValue().id())));
+        reqRemainingCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(
+                getRemainingAmount(cell.getValue())));
+        reqPaymentStatusCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                getPaymentStatus(cell.getValue())));
+    }
+
+    private BigDecimal getPaidAmount(Long requestId) {
+        return paidAmountsByRequest.getOrDefault(requestId, BigDecimal.ZERO);
+    }
+
+    private BigDecimal getRemainingAmount(ServiceRequest request) {
+        if (request.price() == null) {
+            return null;
+        }
+        return request.price().subtract(getPaidAmount(request.id())).max(BigDecimal.ZERO);
+    }
+
+    private String getPaymentStatus(ServiceRequest request) {
+        if (request.price() == null || request.price().compareTo(BigDecimal.ZERO) <= 0) {
+            return "NOT PRICED";
+        }
+
+        BigDecimal paid = getPaidAmount(request.id());
+        if (paid.compareTo(BigDecimal.ZERO) == 0) {
+            return "UNPAID";
+        }
+        if (paid.compareTo(request.price()) >= 0) {
+            return "PAID";
+        }
+        return "PARTIALLY PAID";
     }
 
     private void setupPartsTable() {
@@ -121,6 +175,13 @@ public class MainDashboardController {
     }
 
     private void loadData() {
+        requestsTable.refresh();
+        paidAmountsByRequest = new HashMap<>();
+        for (Payment payment : DaoFactory.INSTANCE.getPaymentDao().findAll()) {
+            Long requestId = payment.serviceRequest().id();
+            paidAmountsByRequest.merge(requestId, payment.amount(), BigDecimal::add);
+        }
+
         devicesTable.setItems(FXCollections.observableArrayList(
                 DaoFactory.INSTANCE.getDeviceDao().findAll()
         ));
@@ -131,6 +192,29 @@ public class MainDashboardController {
                 DaoFactory.INSTANCE.getSparePartDao().findAll()
         ));
         loadCustomers();
+        loadPayments();
+    }
+
+    private void loadPayments() {
+        paymentsTable.setItems(FXCollections.observableArrayList(
+                DaoFactory.INSTANCE.getPaymentDao().findAll()
+        ));
+    }
+
+    private void setupPaymentsTable() {
+        paymentIdCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().id()));
+        paymentRequestCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().serviceRequest().id()));
+        paymentCustomerCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().serviceRequest().customer().firstName() + " "
+                        + cell.getValue().serviceRequest().customer().lastName()));
+        paymentAmountCol.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().amount()));
+        paymentMethodCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().paymentMethod().name()));
+        paymentDateCol.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().paymentDate().toString()));
     }
 
     private void loadCustomers() {
@@ -210,6 +294,78 @@ public class MainDashboardController {
         } catch (Exception exception) {
             exception.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onPaySelectedRequestClick() {
+        ServiceRequest selected = requestsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showInfo("Select a service request first.");
+            return;
+        }
+        openPaymentDialog(selected);
+    }
+
+    @FXML
+    private void onNewPaymentClick() {
+        openPaymentDialog(null);
+    }
+
+    @FXML
+    private void onDeletePaymentClick() {
+        Payment selected = paymentsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showInfo("Select a payment first.");
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Delete Payment");
+        confirmation.setHeaderText("Delete selected payment?");
+        confirmation.setContentText("This payment will be removed from the payment history.");
+        confirmation.showAndWait().ifPresent(button -> {
+            if (button == javafx.scene.control.ButtonType.OK) {
+                DaoFactory.INSTANCE.getPaymentDao().deleteById(selected.id());
+                loadData();
+            }
+        });
+    }
+
+    private void openPaymentDialog(ServiceRequest preselectedRequest) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/sk/upjs/ics/PaymentDialog.fxml")
+            );
+            Scene scene = new Scene(loader.load());
+            PaymentDialogController controller = loader.getController();
+            controller.setPreselectedRequest(preselectedRequest);
+
+            Stage stage = new Stage();
+            stage.setTitle("Register Payment");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(requestsTable.getScene().getWindow());
+            stage.setScene(scene);
+            stage.showAndWait();
+
+            loadData();
+        } catch (Exception exception) {
+            exception.printStackTrace();
+            showError("Could not open the payment window.");
+        }
+    }
+
+    private void showInfo(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setHeaderText("Payment error");
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private void setupDevicesTable() {

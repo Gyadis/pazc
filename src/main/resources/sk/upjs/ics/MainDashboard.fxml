@@ -21,6 +21,10 @@
             <Tab text="Service requests">
                 <VBox spacing="10">
                     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Pay selected request" onAction="#onPaySelectedRequestClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    </HBox>
                     <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="reqIdCol" text="ID" prefWidth="50"/>
@@ -30,6 +34,9 @@
                             <TableColumn fx:id="reqStatusCol" text="State" prefWidth="130"/>
                             <TableColumn fx:id="reqPriorityCol" text="Priority" prefWidth="100"/>
                             <TableColumn fx:id="reqPriceCol" text="Price (€)" prefWidth="90"/>
+                            <TableColumn fx:id="reqPaidCol" text="Paid (€)" prefWidth="90"/>
+                            <TableColumn fx:id="reqRemainingCol" text="Remaining (€)" prefWidth="110"/>
+                            <TableColumn fx:id="reqPaymentStatusCol" text="Payment status" prefWidth="140"/>
                         </columns>
                     </TableView>
                 </VBox>
@@ -74,6 +81,28 @@
                             <TableColumn fx:id="customerLastNameCol" text="Last name" prefWidth="170"/>
                             <TableColumn fx:id="customerPhoneCol" text="Phone" prefWidth="180"/>
                             <TableColumn fx:id="customerEmailCol" text="Email" prefWidth="250"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <Tab text="Payments">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="+ New payment" onAction="#onNewPaymentClick"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button text="Delete selected" onAction="#onDeletePaymentClick"
+                                style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+                    </HBox>
+                    <TableView fx:id="paymentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="paymentIdCol" text="Payment ID" prefWidth="90"/>
+                            <TableColumn fx:id="paymentRequestCol" text="Request ID" prefWidth="100"/>
+                            <TableColumn fx:id="paymentCustomerCol" text="Customer" prefWidth="180"/>
+                            <TableColumn fx:id="paymentAmountCol" text="Amount (€)" prefWidth="130"/>
+                            <TableColumn fx:id="paymentMethodCol" text="Method" prefWidth="130"/>
+                            <TableColumn fx:id="paymentDateCol" text="Payment date" prefWidth="220"/>
                         </columns>
                     </TableView>
                 </VBox>
