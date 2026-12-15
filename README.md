@@ -46,7 +46,7 @@ Po úspešnom prihlásení sa zobrazí hlavné okno aplikácie TechFix.
 
 Ak chcete zastaviť databázový server, vykonajte:
 
-docker compose down
+`docker compose down`
 
 Tento príkaz zastaví a odstráni kontajnery vytvorené pomocou Docker Compose. Dáta databázy sa zachovajú, ak sú uložené v nakonfigurovanom Docker volume.
 
