@@ -1,4 +1,61 @@
-<img width="1125" height="547" alt="image" src="https://github.com/user-attachments/assets/8df5051f-5d33-4843-b4ae-39773cf2e2c3" />
+## Spustenie projektu TechFix
+
+Požiadavky
+
+Pred spustením aplikácie je potrebné mať nainštalované:
+
+- JDK 21 alebo novšie kompatibilné JDK
+- Apache Maven
+- Docker Desktop (Windows) alebo Docker Engine (Linux)
+- Docker Compose
+
+1. Stiahnutie projektu
+
+Naklonujte repozitár alebo rozbaľte projekt do zvoleného priečinka.
+
+Otvorte terminál v koreňovom priečinku projektu, v ktorom sa nachádzajú súbory `pom.xml` a `docker-compose.yaml`.
+
+2. Spustenie databázy
+
+Spustite databázu MySQL pomocou Docker Compose:
+
+`docker compose up -d`
+
+Tým sa spustí databázový server potrebný na fungovanie aplikácie.
+
+3. Spustenie aplikácie
+
+V koreňovom priečinku projektu vykonajte príkaz:
+
+`mvn clean javafx:run`
+
+Maven automaticky stiahne potrebné závislosti, skompiluje zdrojový kód a spustí JavaFX aplikáciu.
+
+4. Prvé spustenie a prihlásenie
+
+Pri prvom spustení aplikácie je potrebné vytvoriť heslo pre administrátorský účet prostredníctvom okna Initial Administrator Setup.
+
+Po vytvorení hesla sa používateľ môže prihlásiť prostredníctvom prihlasovacieho okna:
+
+- Email: `admin@techfix.sk`
+- Heslo: heslo nastavené počas prvotnej konfigurácie.
+
+Po úspešnom prihlásení sa zobrazí hlavné okno aplikácie TechFix.
+
+5. Zastavenie databázy
+
+Ak chcete zastaviť databázový server, vykonajte:
+
+docker compose down
+
+Tento príkaz zastaví a odstráni kontajnery vytvorené pomocou Docker Compose. Dáta databázy sa zachovajú, ak sú uložené v nakonfigurovanom Docker volume.
+
+Poznámky
+
+- Databáza MySQL musí byť spustená pred spustením aplikácie.
+- Aplikácia používa JavaFX na vytvorenie grafického používateľského rozhrania.
+- Závislosti Java projektu sa spravujú pomocou Maven.
+- Pri problémoch so spustením skontrolujte, či Docker Desktop alebo Docker Engine správne funguje a či je databáza dostupná.
 
 
 <img width="1171" height="674" alt="image" src="https://github.com/user-attachments/assets/a67cdca3-2c1e-4d84-a8e8-65b230e51f07" /># pazc
